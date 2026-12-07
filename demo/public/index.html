@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172e26">
+  <title>门店创作台</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" id="server-entry">
+    if (location.protocol !== 'file:') import('./app.js');
+  </script>
+</head>
+<body>
+  <main class="file-preview" id="file-preview" hidden>
+    <section class="panel">
+      <h1>从本地服务打开 Demo</h1>
+      <p>在 VS Code 的 <code>demo</code> 终端里运行 <code>npm.cmd start</code>，然后打开下方地址。</p>
+      <a href="http://127.0.0.1:3000/">打开门店创作台</a>
+    </section>
+  </main>
+  <div class="layout">
+    <aside class="rail">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">营</span><strong>门店创作台</strong></div>
+      <div class="rail-body">
+        <div class="rail-label">创作流程</div>
+        <nav class="steps" aria-label="创作步骤">
+          <button type="button" class="step" data-step="0" aria-current="step"><span>1</span>创建任务</button>
+          <button type="button" class="step" data-step="1" disabled><span>2</span>文案创作</button>
+          <button type="button" class="step" data-step="2" disabled><span>3</span>预检与使用</button>
+        </nav>
+      </div>
+      <div class="rail-shop"><span class="shop-mark" aria-hidden="true">店</span><div><strong id="rail-shop">未填写门店</strong><small>本地商家</small></div></div>
+    </aside>
+
+    <main id="main">
+      <div class="topbar"><span>门店营销</span><div class="topbar-actions"><span class="mode" id="offline-mode" hidden>离线样稿演示</span><button type="button" class="mode model-trigger" id="open-model" aria-haspopup="dialog" disabled><span id="mode">正在连接</span><span class="model-trigger-label">模型设置</span></button><button type="button" class="button quiet" id="open-examples" aria-haspopup="dialog">示例任务</button></div></div>
+      <div class="workspace" id="workspace">
+        <p class="notice error" id="error" role="alert" hidden></p>
+        <section class="screen" id="screen-0" aria-labelledby="intake-heading">
+          <header class="screen-heading">
+            <h1 id="intake-heading" tabindex="-1">创建门店营销内容</h1>
+            <p>填写商家资料，选择要生成的文本，再补充这次想说的重点。</p>
+          </header>
+          <div class="columns">
+            <form class="panel intake" id="intake" novalidate>
+              <div class="panel-heading"><h2 id="intake-title" tabindex="-1">商家资料</h2><button type="button" class="button quiet" id="example">填入示例</button></div>
+              <ol class="intake-steps" aria-label="任务信息填写进度">
+                <li aria-current="step">商家资料</li><li>内容类型</li><li>本次需求</li>
+              </ol>
+              <div class="field-grid" data-intake-page="0">
+                <label>商家名称<input name="shop" maxlength="40" id="shop" placeholder="例如：鲜烤轻食店" aria-describedby="shop-error" required><small id="shop-error" class="field-error" hidden></small></label>
+                <label>行业 / 类目<input name="category" maxlength="60" id="category" placeholder="例如：餐饮 / 轻食" aria-describedby="category-error" required><small id="category-error" class="field-error" hidden></small></label>
+                <label class="full">商品或服务名称<input name="products" maxlength="100" id="products" placeholder="例如：鸭胸肉便当、牛油果沙拉" aria-describedby="products-error" required><small id="products-error" class="field-error" hidden></small></label>
+              </div>
+              <div class="field-grid" data-intake-page="1" hidden>
+                <fieldset class="type-group full" id="type" aria-describedby="type-error">
+                  <legend>这次想生成什么？</legend><div class="type-options" id="type-options"></div>
+                  <small id="type-error" class="field-error" hidden></small>
+                </fieldset>
+              </div>
+              <div class="field-grid" data-intake-page="2" hidden>
+                <label class="full" id="other-field" hidden>用途和格式<input name="other" id="other" maxlength="200" placeholder="例如：门店告示，一句话说明取餐方式" aria-describedby="other-error"><small id="other-error" class="field-error" hidden></small></label>
+                <label class="full">核心卖点<textarea name="sellingPoints" id="sellingPoints" maxlength="240" rows="3" aria-describedby="sellingPoints-error" placeholder="写下产品或服务最值得介绍的特点"></textarea><small id="sellingPoints-error" class="field-error" hidden></small></label>
+                <label class="full">适合人群<input name="audience" maxlength="80" id="audience" placeholder="例如：附近写字楼白领" aria-describedby="audience-error"><small id="audience-error" class="field-error" hidden></small></label>
+                <label>风格偏好<input name="style" maxlength="80" id="style" placeholder="默认自然、清楚" aria-describedby="style-error"><small id="style-error" class="field-error" hidden></small></label>
+                <label>期望长度<input name="length" maxlength="40" id="length" aria-describedby="length-error"><small id="length-error" class="field-error" hidden></small></label>
+                <div class="field-divider full"></div>
+                <label class="full" id="activity-state-field">这次有活动吗？<select name="activityState" id="activityState" aria-describedby="activityState-error"><option value="none">无活动</option><option value="confirmed">有活动</option><option value="unknown">待确认</option></select><small id="activityState-error" class="field-error" hidden></small></label>
+                <div class="full field-grid activity-fields" id="activity-fields" hidden>
+                  <label class="full">本次活动<input name="activity" maxlength="160" id="activity" placeholder="例如：新品上市、试吃或门店周年" aria-describedby="activity-error"><small id="activity-error" class="field-error" hidden></small></label>
+                  <label class="full">活动优惠 <span class="muted">选填</span><input name="offer" maxlength="100" id="offer" placeholder="有折扣或优惠时填写" aria-describedby="offer-error"><small id="offer-error" class="field-error" hidden></small></label>
+                  <label>适用范围<input name="scope" maxlength="100" id="scope" placeholder="哪些商品、服务或顾客适用？" aria-describedby="scope-error"><small id="scope-error" class="field-error" hidden></small></label>
+                  <label>活动时段<input name="period" maxlength="100" id="period" placeholder="例如：周六 14:00–17:00" aria-describedby="period-error"><small id="period-error" class="field-error" hidden></small></label>
+                </div>
+              </div>
+              <div class="panel-footer split"><button class="button quiet" id="intake-back" type="button" hidden>← 上一步</button><button class="button primary" id="generate" type="submit" disabled>下一步 <span aria-hidden="true">→</span></button></div>
+            </form>
+            <aside class="summary-column">
+              <section class="brief">
+                <h2 id="brief-title">本次交付</h2>
+                <p id="brief-description">选定类型后，创作台会生成两份同类型候选稿。</p>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-1" aria-labelledby="edit-heading" hidden>
+          <header class="screen-heading"><h1 id="edit-heading" tabindex="-1">选一稿，改成你的口吻</h1><p id="edit-description">你可以直接编辑，或按要求生成一个新版本。</p></header>
+          <div class="columns">
+            <div class="editor-column">
+              <div class="candidates" id="candidates" aria-label="当前候选稿"></div>
+              <div class="panel editor">
+                <div class="panel-heading"><h2 id="editor-title">文案编辑</h2><span class="muted" id="editor-status"></span></div>
+                <div class="editor-fields" id="editor-fields"></div>
+                <form class="rewrite" id="rewrite">
+                  <label for="instruction">指令改写</label>
+                  <div class="rewrite-line"><input id="instruction" maxlength="200" placeholder="例如：更自然一点，突出商家卖点"><button type="submit" id="rewrite-submit" class="button outline">改写这一版</button></div>
+                  <div class="quick-actions" aria-label="改写指令示例">
+                    <button type="button" class="chip" data-instruction="缩短一点，保留已确认的经营信息">缩短一点</button>
+                    <button type="button" class="chip" data-instruction="更口语一点，像和顾客聊天">更口语</button>
+                    <button type="button" class="chip" data-instruction="突出商家已确认的核心卖点">突出卖点</button>
+                  </div>
+                </form>
+                <div class="panel-footer split"><button type="button" class="button quiet" id="edit-back">← 改任务信息</button><button type="button" class="button primary" id="review">确认并提交预检 <span aria-hidden="true">→</span></button></div>
+              </div>
+            </div>
+            <aside class="summary-column">
+              <section class="panel history"><h2>版本记录</h2><div id="history"></div></section>
+              <section class="panel facts"><h2>已确认的信息</h2><dl id="facts"></dl></section>
+            </aside>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-2" aria-labelledby="review-heading" hidden>
+          <header class="screen-heading"><h1 id="review-heading" tabindex="-1">预检与使用</h1><p>预检对当前稿件版本生效。修改后可重新提交。</p></header>
+          <div class="columns">
+            <div class="editor-column" id="review-results"></div>
+            <aside class="summary-column"><section class="panel facts"><h2>预检依据</h2><dl id="review-facts"></dl></section></aside>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog class="examples-dialog" id="examples-dialog" aria-labelledby="examples-heading">
+    <header class="panel-heading">
+      <div><h2 id="examples-heading">示例任务</h2><p class="muted">商家、活动及效果数据均为虚构。</p></div>
+      <form method="dialog"><button type="submit" class="button quiet" autofocus>关闭</button></form>
+    </header>
+    <p class="examples-status muted" id="examples-status" role="status" hidden></p>
+    <div class="examples-grid" id="examples-grid" hidden>
+      <nav class="examples-list" aria-label="选择商家示例" id="examples-list"></nav>
+      <div class="example-detail" id="example-detail"></div>
+    </div>
+  </dialog>
+  <dialog class="model-dialog" id="model-dialog" aria-labelledby="model-heading">
+    <header class="panel-heading">
+      <div><h2 id="model-heading">模型设置</h2><p class="muted" id="model-current"></p></div>
+      <form method="dialog"><button type="submit" class="button quiet" id="model-close">关闭</button></form>
+    </header>
+    <form id="model-form" class="model-form">
+      <label for="model-provider">模型服务商</label>
+      <select id="model-provider" required></select>
+      <label for="model-key">API Key</label>
+      <input id="model-key" type="password" autocomplete="new-password" spellcheck="false" maxlength="512" placeholder="粘贴你的 API Key" required>
+      <label for="model-id">模型 ID</label>
+      <input id="model-id" autocomplete="off" spellcheck="false" maxlength="150" placeholder="填写账号可用的模型 ID" required>
+      <p class="muted">测试会向所选服务商发送一条请求，可能消耗少量额度。页面输入的密钥只保存在本地服务内存。</p>
+      <p class="notice error" id="model-error" role="alert" hidden></p>
+      <div class="model-actions">
+        <button type="button" class="button quiet" id="model-sample">使用样稿模式</button>
+        <button type="submit" class="button primary" id="model-connect">测试并连接</button>
+      </div>
+    </form>
+  </dialog>
+  <p class="toast" id="toast" role="status" hidden></p>
+  <script id="server-file-guard">
+    if (location.protocol === 'file:') {
+      document.querySelector('.layout').hidden = true;
+      document.getElementById('file-preview').hidden = false;
+    }
+  </script>
+</body>
+</html>
