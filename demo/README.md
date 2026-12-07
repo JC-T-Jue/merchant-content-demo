@@ -1,6 +1,10 @@
 # 门店创作台 Demo
 
-在 VS Code 打开项目目录，从 `demo` 下运行。需要 Node.js 24 或更高版本，使用内置 SQLite，无需安装依赖。
+需要 Node.js 24 或更高版本，使用内置 SQLite，无需安装依赖。
+
+在 Windows 上，双击本文件夹里的 `start-demo.cmd`。服务启动后会自动打开浏览器。如果本 Demo 已在运行，启动器会直接打开它。演示期间保持弹出的命令窗口开启，用完后关闭窗口即可停止服务。
+
+也可以在 `demo` 文件夹的任意终端启动。Windows 使用 `npm.cmd start`，macOS 和 Linux 使用 `npm start`。
 
 ```powershell
 npm.cmd start

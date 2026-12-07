@@ -1,4 +1,5 @@
 import { createServer } from 'node:http';
+import { spawn } from 'node:child_process';
 import { readFile, mkdir } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
@@ -140,12 +141,43 @@ const server = createServer(async (request, response) => {
 });
 
 const port = Number(process.env.PORT ?? 3000);
-server.on('error', (error) => {
+const openOnStart = process.platform === 'win32' && process.argv.includes('--open');
+
+function openBrowser(url) {
+  const env = { ...process.env };
+  delete env.OPENAI_API_KEY;
+  const browser = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `Start-Process -FilePath '${url}'`], {
+    env, windowsHide: true, stdio: 'ignore',
+  });
+  const manual = () => console.log(`请手动打开 ${url}`);
+  browser.once('error', manual);
+  browser.once('exit', (code) => { if (code !== 0) manual(); });
+}
+
+async function openRunningDemo(url) {
+  try {
+    const response = await fetch(new URL('/api/workspace', url), { signal: AbortSignal.timeout(1500) });
+    if (!response.ok) return false;
+    const result = await response.json();
+    if (!Number.isInteger(result.revision) || !Array.isArray(result.providers)) return false;
+    openBrowser(url);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+server.on('error', async (error) => {
   if (error.code === 'EADDRINUSE') {
+    if (openOnStart && await openRunningDemo(`http://127.0.0.1:${port}/`)) return;
     console.error(`端口 ${port} 已有服务在运行。若已启动门店创作台，请直接打开 http://127.0.0.1:${port}/`);
   } else {
     console.error('门店创作台启动失败。', error);
   }
   process.exitCode = 1;
 });
-server.listen(port, '127.0.0.1', () => console.log(`门店创作台 · http://127.0.0.1:${server.address().port}`));
+server.listen(port, '127.0.0.1', () => {
+  const url = `http://127.0.0.1:${server.address().port}/`;
+  console.log(`门店创作台 · ${url}`);
+  if (openOnStart) openBrowser(url);
+});

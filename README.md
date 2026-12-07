@@ -8,7 +8,7 @@
 
 ## 在本地运行完整 Demo
 
-在 GitHub 点 **Code → Download ZIP**，下载后解压。安装 Node.js 24 或更高版本，在解压后的 `demo` 文件夹打开终端。
+在 GitHub 点 **Code → Download ZIP**，下载后解压，安装 Node.js 24 或更高版本。Windows 双击 `demo/start-demo.cmd`，浏览器会自动打开。也可以在 `demo` 文件夹打开终端。
 
 ```powershell
 npm.cmd start
